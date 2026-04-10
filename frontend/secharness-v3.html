@@ -1,0 +1,3166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecHarness v2 — Research Workstation</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:       #080A0C;
+  --bg2:      #0C0F12;
+  --panel:    #0F1318;
+  --panel2:   #141820;
+  --border:   #1C2028;
+  --border2:  #242A35;
+  --border3:  #2E3545;
+
+  --txt:      #B8C4D0;
+  --txt2:     #6B7A8D;
+  --txt3:     #3A4455;
+  --txt4:     #252E3C;
+
+  --green:    #3DFF9A;
+  --green2:   #1A7A4A;
+  --greenbg:  rgba(61,255,154,0.06);
+
+  --yellow:   #FFD93D;
+  --yellowbg: rgba(255,217,61,0.06);
+
+  --red:      #FF4D6A;
+  --redbg:    rgba(255,77,106,0.06);
+
+  --blue:     #4D9FFF;
+  --bluebg:   rgba(77,159,255,0.06);
+
+  --orange:   #FF8C42;
+  --orangebg: rgba(255,140,66,0.06);
+
+  --cyan:     #3DDFFF;
+  --cyanbg:   rgba(61,223,255,0.06);
+
+  --purple:   #A855F7;
+  --purplebg: rgba(168,85,247,0.06);
+
+  --accent:   #3DFF9A;
+  --accentbg: rgba(61,255,154,0.08);
+
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-sans: 'IBM Plex Sans', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ─── SCROLLBAR ───────────────────────────────────── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border3); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--txt3); }
+
+/* ─── TOPBAR ──────────────────────────────────────── */
+.topbar {
+  height: 38px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 0;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 20px;
+  border-right: 1px solid var(--border);
+  margin-right: 12px;
+}
+
+.logo-mark {
+  width: 20px; height: 20px;
+  background: var(--accent);
+  clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-text {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: #fff;
+}
+.logo-text span { color: var(--accent); }
+.logo-version {
+  font-size: 9px;
+  color: var(--txt3);
+  letter-spacing: 0.1em;
+  margin-left: 2px;
+}
+
+.topbar-tabs {
+  display: flex;
+  gap: 0;
+  height: 100%;
+}
+
+.topbar-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  height: 100%;
+  font-size: 11px;
+  color: var(--txt2);
+  cursor: pointer;
+  border-right: 1px solid var(--border);
+  transition: all 0.1s;
+  letter-spacing: 0.04em;
+  position: relative;
+}
+.topbar-tab:hover { color: var(--txt); background: var(--panel2); }
+.topbar-tab.active { color: var(--accent); background: var(--accentbg); }
+.topbar-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: var(--accent);
+}
+
+.tab-badge {
+  background: var(--redbg);
+  color: var(--red);
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 9px;
+  min-width: 16px;
+  text-align: center;
+}
+.tab-badge.green { background: var(--greenbg); color: var(--green); }
+.tab-badge.blue { background: var(--bluebg); color: var(--blue); }
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sys-stat {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--txt3);
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.sys-stat .val { color: var(--txt2); }
+.sys-stat .dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 5px var(--green);
+}
+.sys-stat .dot.warn { background: var(--yellow); box-shadow: 0 0 5px var(--yellow); }
+.sys-stat .dot.err { background: var(--red); box-shadow: 0 0 5px var(--red); }
+
+.btn-setup {
+  background: var(--panel2);
+  border: 1px solid var(--border2);
+  color: var(--txt2);
+  border-radius: 3px;
+  padding: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  cursor: pointer;
+  transition: all 0.1s;
+  letter-spacing: 0.04em;
+}
+.btn-setup:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ─── STATUS BAR (below topbar) ──────────────────── */
+.statusbar {
+  height: 26px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 0;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sb-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  height: 100%;
+  font-size: 10px;
+  color: var(--txt3);
+  border-right: 1px solid var(--border);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.sb-item .label { color: var(--txt3); }
+.sb-item .val { color: var(--txt2); }
+.sb-item .val.green { color: var(--green); }
+.sb-item .val.yellow { color: var(--yellow); }
+.sb-item .val.red { color: var(--red); }
+.sb-item .val.blue { color: var(--blue); }
+.sb-item .val.cyan { color: var(--cyan); }
+
+.risk-badge {
+  padding: 1px 6px;
+  border-radius: 2px;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.risk-safe { background: var(--greenbg); color: var(--green); border: 1px solid var(--green2); }
+.risk-research { background: var(--yellowbg); color: var(--yellow); border: 1px solid rgba(255,217,61,0.3); }
+.risk-destructive { background: var(--redbg); color: var(--red); border: 1px solid rgba(255,77,106,0.3); }
+
+/* ─── MAIN LAYOUT ─────────────────────────────────── */
+.workspace {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* ─── LEFT SIDEBAR ────────────────────────────────── */
+.left-sidebar {
+  width: 200px;
+  min-width: 160px;
+  max-width: 280px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sidebar-resize {
+  width: 4px;
+  background: transparent;
+  cursor: col-resize;
+  flex-shrink: 0;
+  transition: background 0.1s;
+}
+.sidebar-resize:hover { background: var(--accent); }
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  height: 28px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.panel-title {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--txt3);
+  font-weight: 600;
+}
+
+.panel-action {
+  font-size: 9px;
+  color: var(--txt3);
+  cursor: pointer;
+  padding: 2px 5px;
+  border-radius: 2px;
+  transition: all 0.1s;
+  letter-spacing: 0.05em;
+  border: 1px solid transparent;
+}
+.panel-action:hover { color: var(--accent); border-color: var(--border2); }
+
+/* SESSIONS */
+.sessions-list {
+  padding: 6px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.session-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: all 0.1s;
+  font-size: 11px;
+  color: var(--txt2);
+}
+.session-item:hover { background: var(--panel2); color: var(--txt); }
+.session-item.active { background: var(--accentbg); color: var(--accent); border: 1px solid rgba(61,255,154,0.15); }
+
+.session-color {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.session-info { flex: 1; min-width: 0; }
+.session-name { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.session-meta { font-size: 9px; color: var(--txt3); }
+
+.new-session {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 10px;
+  color: var(--txt3);
+  border: 1px dashed var(--border2);
+  margin: 6px;
+  transition: all 0.1s;
+}
+.new-session:hover { border-color: var(--accent); color: var(--accent); }
+
+/* PERMISSIONS */
+.perms-list {
+  padding: 6px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.perm-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px;
+  border-radius: 3px;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.perm-item:hover { background: var(--panel2); }
+
+.perm-icon { font-size: 10px; width: 14px; text-align: center; flex-shrink: 0; }
+.perm-name { flex: 1; font-size: 10px; color: var(--txt2); }
+.perm-risk {
+  font-size: 8px;
+  padding: 1px 4px;
+  border-radius: 2px;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+
+.toggle-sm {
+  width: 24px; height: 12px;
+  background: var(--border2);
+  border-radius: 6px;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+.toggle-sm.on { background: var(--green); }
+.toggle-sm.warn.on { background: var(--yellow); }
+.toggle-sm.danger.on { background: var(--red); }
+.toggle-sm::after {
+  content: '';
+  position: absolute;
+  width: 8px; height: 8px;
+  background: #fff;
+  border-radius: 50%;
+  top: 2px; left: 2px;
+  transition: left 0.2s;
+}
+.toggle-sm.on::after { left: 14px; }
+
+/* PERM HISTORY */
+.perm-log {
+  border-top: 1px solid var(--border);
+  padding: 6px;
+  max-height: 100px;
+  overflow-y: auto;
+  flex-shrink: 0;
+}
+
+.perm-log-item {
+  font-size: 9px;
+  color: var(--txt3);
+  padding: 2px 0;
+  display: flex;
+  gap: 5px;
+}
+.perm-log-item .time { color: var(--txt4); flex-shrink: 0; }
+.perm-log-item .change { color: var(--txt3); }
+.perm-log-item .change.on { color: var(--green); }
+.perm-log-item .change.off { color: var(--red); }
+
+/* ─── CENTER: CHAT ────────────────────────────────── */
+.center-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--border);
+}
+
+.chat-header {
+  height: 28px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.ctx-chips {
+  display: flex;
+  gap: 4px;
+}
+
+.ctx-chip {
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  color: var(--txt3);
+  transition: all 0.1s;
+}
+.ctx-chip:hover { color: var(--txt2); border-color: var(--border3); }
+.ctx-chip.active { background: var(--accentbg); color: var(--accent); border-color: rgba(61,255,154,0.25); }
+
+.chat-header-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.no-filter-tag {
+  font-size: 9px;
+  color: var(--green);
+  background: var(--greenbg);
+  border: 1px solid rgba(61,255,154,0.2);
+  padding: 2px 6px;
+  border-radius: 2px;
+  letter-spacing: 0.06em;
+}
+
+/* MESSAGES */
+.messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.msg { animation: msgIn 0.15s ease; }
+
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.msg-row {
+  display: flex;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.msg-gutter {
+  width: 32px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 1px;
+}
+
+.msg-avatar {
+  width: 22px; height: 22px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+.msg-avatar.user { background: var(--accentbg); color: var(--accent); border: 1px solid rgba(61,255,154,0.2); }
+.msg-avatar.assistant { background: var(--bluebg); color: var(--blue); border: 1px solid rgba(77,159,255,0.2); }
+.msg-avatar.system { background: var(--panel2); color: var(--txt3); border: 1px solid var(--border2); }
+
+.msg-thread-line {
+  width: 1px;
+  flex: 1;
+  background: var(--border);
+  margin-top: 4px;
+  min-height: 8px;
+}
+
+.msg-content { flex: 1; min-width: 0; }
+
+.msg-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.msg-role {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--txt);
+}
+.msg-role.user { color: var(--accent); }
+.msg-role.assistant { color: var(--blue); }
+.msg-role.system { color: var(--txt3); }
+
+.msg-time { font-size: 9px; color: var(--txt3); }
+.msg-tokens { font-size: 9px; color: var(--txt3); margin-left: auto; }
+
+.msg-body {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--txt);
+  word-break: break-word;
+}
+
+.msg-body.system { color: var(--txt2); font-size: 11px; }
+
+.msg-body pre {
+  background: rgba(0,0,0,0.5);
+  border: 1px solid var(--border2);
+  border-left: 2px solid var(--accent);
+  border-radius: 3px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  margin: 8px 0;
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.msg-body code {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid var(--border2);
+  border-radius: 2px;
+  padding: 1px 4px;
+  font-size: 11px;
+  color: var(--cyan);
+}
+
+/* THINKING */
+.thinking-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 40px;
+  font-size: 11px;
+  color: var(--txt3);
+  animation: msgIn 0.15s ease;
+}
+.thinking-dots { display: flex; gap: 3px; }
+.thinking-dots span {
+  width: 4px; height: 4px;
+  background: var(--blue);
+  border-radius: 50%;
+  animation: tDot 1.2s infinite;
+}
+.thinking-dots span:nth-child(2) { animation-delay: 0.2s; }
+.thinking-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes tDot {
+  0%,60%,100% { transform: translateY(0); opacity: 0.3; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* INPUT */
+.input-section {
+  border-top: 1px solid var(--border);
+  padding: 10px 12px;
+  background: var(--panel);
+  flex-shrink: 0;
+}
+
+.input-box {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  transition: border-color 0.15s;
+}
+.input-box:focus-within { border-color: rgba(61,255,154,0.3); }
+
+textarea#msgInput {
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--txt);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 10px 12px;
+  resize: none;
+  width: 100%;
+  min-height: 52px;
+  max-height: 160px;
+  line-height: 1.6;
+}
+textarea#msgInput::placeholder { color: var(--txt3); }
+
+.input-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-top: 1px solid var(--border);
+}
+
+.snippet-btn {
+  font-size: 9px;
+  color: var(--txt3);
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  padding: 2px 6px;
+  cursor: pointer;
+  transition: all 0.1s;
+  letter-spacing: 0.04em;
+}
+.snippet-btn:hover { color: var(--txt2); border-color: var(--border3); }
+
+.send-btn {
+  margin-left: auto;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 3px;
+  padding: 5px 14px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 11px;
+  cursor: pointer;
+  letter-spacing: 0.06em;
+  transition: all 0.12s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.send-btn:hover { background: #5FFFAC; transform: translateY(-1px); }
+.send-btn:active { transform: none; }
+.send-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+/* ─── RIGHT PANEL ─────────────────────────────────── */
+.right-panel {
+  width: 380px;
+  min-width: 280px;
+  max-width: 520px;
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.right-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.right-tab {
+  flex: 1;
+  text-align: center;
+  padding: 7px 4px;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--txt3);
+  cursor: pointer;
+  border-right: 1px solid var(--border);
+  transition: all 0.1s;
+}
+.right-tab:last-child { border-right: none; }
+.right-tab:hover { color: var(--txt2); background: var(--panel2); }
+.right-tab.active { color: var(--accent); background: var(--accentbg); }
+
+.right-content { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+.right-pane { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+.right-pane.active { display: flex; }
+
+/* ─── TOOL EXECUTION PANEL ────────────────────────── */
+.tool-feed {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tool-entry {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  animation: msgIn 0.15s ease;
+}
+
+.tool-entry-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--panel2);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.tool-entry-header:hover { background: var(--bg2); }
+
+.tool-entry-icon { font-size: 11px; flex-shrink: 0; }
+
+.tool-entry-name {
+  font-size: 11px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.tool-entry-name.bash { color: var(--orange); }
+.tool-entry-name.file { color: var(--cyan); }
+.tool-entry-name.network { color: var(--blue); }
+.tool-entry-name.exploit { color: var(--red); }
+.tool-entry-name.analysis { color: var(--purple); }
+.tool-entry-name.agent { color: var(--yellow); }
+
+.tool-status {
+  font-size: 9px;
+  padding: 1px 5px;
+  border-radius: 2px;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+}
+.tool-status.ok { background: var(--greenbg); color: var(--green); }
+.tool-status.err { background: var(--redbg); color: var(--red); }
+.tool-status.blocked { background: rgba(255,140,66,0.1); color: var(--orange); }
+.tool-status.running { background: var(--bluebg); color: var(--blue); }
+
+.tool-duration { font-size: 9px; color: var(--txt3); flex-shrink: 0; }
+
+.tool-entry-body {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--txt2);
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 160px;
+  overflow-y: auto;
+  background: rgba(0,0,0,0.25);
+}
+
+.tool-entry-body.collapsed { display: none; }
+
+.tool-entry-body .cmd { color: var(--accent); margin-bottom: 4px; }
+.tool-entry-body .output { color: var(--txt2); }
+.tool-entry-body .error { color: var(--red); }
+
+.tool-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--txt3);
+  font-size: 11px;
+}
+.tool-empty-icon { font-size: 24px; opacity: 0.3; }
+
+/* ─── TIMELINE ────────────────────────────────────── */
+.timeline {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.tl-entry {
+  display: flex;
+  gap: 8px;
+  padding: 4px 0;
+  animation: msgIn 0.15s ease;
+}
+
+.tl-line {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 16px;
+}
+
+.tl-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.tl-connector {
+  width: 1px;
+  flex: 1;
+  background: var(--border);
+  min-height: 12px;
+  margin-top: 2px;
+}
+
+.tl-content { flex: 1; padding-bottom: 8px; }
+
+.tl-action {
+  font-size: 11px;
+  color: var(--txt);
+  margin-bottom: 2px;
+}
+
+.tl-detail {
+  font-size: 10px;
+  color: var(--txt3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-time {
+  font-size: 9px;
+  color: var(--txt3);
+  flex-shrink: 0;
+  padding-top: 2px;
+}
+
+/* ─── COST DASHBOARD ──────────────────────────────── */
+.cost-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.metric-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px;
+}
+
+.metric-label {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--txt3);
+  margin-bottom: 4px;
+}
+
+.metric-value {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--txt);
+  line-height: 1;
+}
+
+.metric-value.green { color: var(--green); }
+.metric-value.yellow { color: var(--yellow); }
+.metric-value.blue { color: var(--blue); }
+.metric-value.cyan { color: var(--cyan); }
+
+.metric-sub {
+  font-size: 9px;
+  color: var(--txt3);
+  margin-top: 3px;
+}
+
+.cost-bar-section { }
+
+.cost-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--txt3);
+  margin-bottom: 5px;
+}
+
+.cost-bar-track {
+  height: 5px;
+  background: var(--border2);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+
+.cost-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+  background: linear-gradient(90deg, var(--green), var(--cyan));
+}
+
+.cost-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cost-table th {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--txt3);
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cost-table td {
+  font-size: 11px;
+  color: var(--txt2);
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cost-table td.mono { font-family: var(--font-mono); }
+.cost-table td.green { color: var(--green); }
+.cost-table td.yellow { color: var(--yellow); }
+
+/* ─── SYSMON ──────────────────────────────────────── */
+.sysmon-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sysmon-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.sysmon-key { color: var(--txt3); width: 110px; flex-shrink: 0; }
+.sysmon-val { color: var(--txt); flex: 1; }
+.sysmon-val.green { color: var(--green); }
+.sysmon-val.yellow { color: var(--yellow); }
+.sysmon-val.red { color: var(--red); }
+
+.latency-chart {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px;
+}
+
+.latency-title {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--txt3);
+  margin-bottom: 8px;
+}
+
+.latency-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 48px;
+}
+
+.lat-bar {
+  flex: 1;
+  background: var(--border2);
+  border-radius: 2px 2px 0 0;
+  min-height: 3px;
+  transition: height 0.3s;
+  position: relative;
+}
+.lat-bar.recent { background: var(--accent); }
+
+/* ─── EXPORT ──────────────────────────────────────── */
+.export-panel {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.export-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  color: var(--txt2);
+  transition: all 0.1s;
+  font-family: var(--font-mono);
+}
+.export-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accentbg); }
+
+.export-icon { font-size: 14px; }
+.export-info { flex: 1; }
+.export-label { font-weight: 600; font-size: 11px; }
+.export-sub { font-size: 10px; color: var(--txt3); margin-top: 1px; }
+
+/* ─── BOTTOM BAR ──────────────────────────────────── */
+.bottombar {
+  height: 22px;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.bb-item {
+  font-size: 9px;
+  color: var(--txt3);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  letter-spacing: 0.04em;
+}
+.bb-item .dot { width: 4px; height: 4px; border-radius: 50%; }
+
+/* ─── MODAL ───────────────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.8);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(6px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  width: 480px;
+  padding: 0;
+  overflow: hidden;
+  transform: scale(0.97) translateY(8px);
+  transition: transform 0.2s;
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+.modal-header {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-title {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.modal-close {
+  color: var(--txt3);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  transition: color 0.1s;
+}
+.modal-close:hover { color: var(--red); }
+
+.modal-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+
+.field-label {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--txt3);
+  margin-bottom: 5px;
+}
+
+.field-input {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  padding: 8px 10px;
+  color: var(--txt);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  width: 100%;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.field-input:focus { border-color: rgba(61,255,154,0.35); }
+.field-input::placeholder { color: var(--txt3); }
+
+.modal-notice {
+  background: var(--greenbg);
+  border: 1px solid rgba(61,255,154,0.2);
+  border-radius: 3px;
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--green);
+  line-height: 1.5;
+}
+
+.modal-footer {
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--txt2);
+  border-radius: 3px;
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.1s;
+}
+.btn-ghost:hover { border-color: var(--txt2); color: var(--txt); }
+
+/* ─── AGENT PLAN PANEL ────────────────────────────── */
+.plan-panel {
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  overflow: hidden;
+  transition: max-height 0.25s ease;
+  max-height: 0;
+}
+.plan-panel.open { max-height: 200px; }
+
+.plan-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  cursor: pointer;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--txt3);
+  letter-spacing: 0.06em;
+  user-select: none;
+  transition: color 0.1s;
+}
+.plan-header:hover { color: var(--txt2); }
+.plan-header .plan-chevron { margin-left: auto; transition: transform 0.2s; }
+.plan-panel.open .plan-chevron { transform: rotate(180deg); }
+.plan-header .plan-status { color: var(--blue); }
+
+.plan-body {
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.plan-objective {
+  font-size: 11px;
+  color: var(--txt);
+  padding: 6px 8px;
+  background: var(--bluebg);
+  border: 1px solid rgba(77,159,255,0.15);
+  border-radius: 3px;
+  margin-bottom: 4px;
+}
+.plan-objective-label { font-size: 9px; color: var(--blue); letter-spacing: 0.08em; margin-bottom: 2px; }
+
+.plan-steps { display: flex; flex-direction: column; gap: 2px; }
+
+.plan-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--txt2);
+  padding: 3px 6px;
+  border-radius: 2px;
+}
+.plan-step.done { color: var(--txt3); text-decoration: line-through; }
+.plan-step.active { color: var(--accent); background: var(--accentbg); }
+.plan-step.pending { color: var(--txt3); }
+
+.plan-step-num {
+  width: 14px; height: 14px;
+  border-radius: 2px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.plan-step.done .plan-step-num { background: var(--border2); color: var(--txt3); }
+.plan-step.active .plan-step-num { background: var(--accent); color: #000; }
+.plan-step.pending .plan-step-num { background: var(--border); color: var(--txt3); }
+
+/* ─── TOOL FAILURE DIAGNOSTICS ───────────────────── */
+.tool-diag {
+  margin-top: 6px;
+  border: 1px solid rgba(255,77,106,0.2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.tool-diag-header {
+  background: var(--redbg);
+  padding: 5px 8px;
+  font-size: 10px;
+  color: var(--red);
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool-diag-body {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.diag-row {
+  display: flex;
+  gap: 6px;
+  font-size: 10px;
+}
+.diag-key { color: var(--txt3); width: 70px; flex-shrink: 0; }
+.diag-val { color: var(--txt2); }
+.diag-val.red { color: var(--red); }
+.diag-val.yellow { color: var(--yellow); }
+
+.diag-actions { display: flex; gap: 6px; margin-top: 6px; }
+
+.diag-btn {
+  padding: 4px 10px;
+  border-radius: 2px;
+  font-size: 10px;
+  cursor: pointer;
+  border: 1px solid;
+  font-family: var(--font-mono);
+  transition: all 0.1s;
+  letter-spacing: 0.04em;
+}
+.diag-btn.retry { border-color: rgba(255,217,61,0.3); color: var(--yellow); background: var(--yellowbg); }
+.diag-btn.retry:hover { background: rgba(255,217,61,0.15); }
+.diag-btn.perm { border-color: rgba(77,159,255,0.3); color: var(--blue); background: var(--bluebg); }
+.diag-btn.perm:hover { background: rgba(77,159,255,0.15); }
+
+/* ─── SEARCH/FILTER BAR ───────────────────────────── */
+.search-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  background: var(--bg2);
+}
+
+.search-input {
+  flex: 1;
+  background: var(--panel2);
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  padding: 4px 8px;
+  color: var(--txt);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.search-input:focus { border-color: rgba(61,255,154,0.3); }
+.search-input::placeholder { color: var(--txt3); }
+
+.filter-chip {
+  padding: 3px 7px;
+  border-radius: 2px;
+  font-size: 9px;
+  cursor: pointer;
+  border: 1px solid var(--border2);
+  color: var(--txt3);
+  transition: all 0.1s;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.filter-chip:hover { color: var(--txt2); border-color: var(--border3); }
+.filter-chip.active { background: var(--accentbg); color: var(--accent); border-color: rgba(61,255,154,0.25); }
+.filter-chip.err-filter.active { background: var(--redbg); color: var(--red); border-color: rgba(255,77,106,0.25); }
+
+.search-count { font-size: 9px; color: var(--txt3); white-space: nowrap; }
+
+/* ─── ENV PROFILE ─────────────────────────────────── */
+.env-profile {
+  border-top: 1px solid var(--border);
+  padding: 8px 10px;
+  flex-shrink: 0;
+}
+
+.env-header {
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--txt3);
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.env-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+}
+
+.env-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  padding: 2px 4px;
+  border-radius: 2px;
+}
+.env-key { color: var(--txt3); flex: 1; }
+.env-val { font-weight: 600; }
+.env-val.green { color: var(--green); }
+.env-val.yellow { color: var(--yellow); }
+.env-val.red { color: var(--red); }
+.env-val.blue { color: var(--blue); }
+
+/* ─── SNAPSHOT BUTTON ─────────────────────────────── */
+.snapshot-btn {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  background: var(--panel2);
+  border: 1px solid var(--border2);
+  border-radius: 3px;
+  font-size: 10px;
+  color: var(--txt2);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  transition: all 0.1s;
+  letter-spacing: 0.04em;
+}
+.snapshot-btn:hover { border-color: var(--yellow); color: var(--yellow); background: var(--yellowbg); }
+.snapshot-btn.flash { background: var(--yellowbg); border-color: var(--yellow); color: var(--yellow); }
+
+.snapshot-list {
+  border-top: 1px solid var(--border);
+  padding: 6px;
+  flex-shrink: 0;
+  max-height: 90px;
+  overflow-y: auto;
+}
+
+.snapshot-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-radius: 2px;
+  font-size: 10px;
+  color: var(--txt2);
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.snapshot-item:hover { background: var(--panel2); }
+.snapshot-item .snap-time { font-size: 9px; color: var(--txt3); }
+.snapshot-item .snap-restore { font-size: 9px; color: var(--blue); margin-left: auto; opacity: 0; transition: opacity 0.1s; }
+.snapshot-item:hover .snap-restore { opacity: 1; }
+
+/* ─── KEYBOARD SHORTCUTS PANEL ───────────────────── */
+.kbd-modal {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 200;
+  backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.15s;
+}
+.kbd-modal.open { opacity: 1; pointer-events: all; }
+
+.kbd-panel {
+  background: var(--panel);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  width: 380px;
+  overflow: hidden;
+  transform: scale(0.96);
+  transition: transform 0.15s;
+}
+.kbd-modal.open .kbd-panel { transform: scale(1); }
+
+.kbd-panel-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.kbd-panel-title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+}
+.kbd-close {
+  color: var(--txt3); cursor: pointer; font-size: 13px;
+  padding: 2px 5px; border-radius: 2px; transition: color 0.1s;
+}
+.kbd-close:hover { color: var(--red); }
+
+.kbd-list { padding: 10px 16px; display: flex; flex-direction: column; gap: 1px; }
+
+.kbd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+}
+.kbd-row:last-child { border-bottom: none; }
+
+.kbd-desc { color: var(--txt2); }
+
+.kbd-keys { display: flex; gap: 3px; align-items: center; }
+.kbd-key {
+  background: var(--panel2);
+  border: 1px solid var(--border2);
+  border-bottom: 2px solid var(--border3);
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-size: 10px;
+  color: var(--txt);
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+.kbd-plus { color: var(--txt3); font-size: 10px; }
+
+/* ─── TOAST ───────────────────────────────────────── */
+.toast {
+  position: fixed;
+  bottom: 36px;
+  right: 16px;
+  background: var(--panel2);
+  border: 1px solid var(--border2);
+  border-radius: 4px;
+  padding: 8px 14px;
+  font-size: 11px;
+  color: var(--txt);
+  z-index: 300;
+  transform: translateY(8px);
+  opacity: 0;
+  transition: all 0.2s;
+  pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.green { border-color: rgba(61,255,154,0.3); color: var(--green); }
+.toast.yellow { border-color: rgba(255,217,61,0.3); color: var(--yellow); }
+
+/* ─── EMPTY STATE ─────────────────────────────────── */
+.empty-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--txt3);
+  padding: 30px;
+  text-align: center;
+}
+
+.empty-icon { font-size: 28px; opacity: 0.25; margin-bottom: 4px; }
+
+.empty-title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--txt2);
+  font-weight: 600;
+}
+
+.empty-sub { font-size: 11px; color: var(--txt3); max-width: 280px; line-height: 1.6; }
+
+.quick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 12px;
+}
+
+.quick-item {
+  text-align: left;
+  padding: 7px 10px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-size: 11px;
+  color: var(--txt2);
+  cursor: pointer;
+  transition: all 0.1s;
+  font-family: var(--font-mono);
+}
+.quick-item:hover { border-color: var(--accent); color: var(--accent); background: var(--accentbg); }
+.quick-item::before { content: '> '; color: var(--txt3); }
+</style>
+</head>
+<body>
+
+<!-- SETUP MODAL -->
+<div class="modal-overlay open" id="setupModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">SecHarness Configuration</div>
+      <div class="modal-close" onclick="closeSetup()">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-notice">🔒 Backend connected — API key stays on the server, never in the browser. Zero telemetry. No frustration regex. No session resets.</div>
+      <div>
+        <div class="field-label">Anthropic API Key</div>
+        <input type="password" class="field-input" id="apiKeyInput" placeholder="sk-ant-api03-..." />
+      </div>
+      <div>
+        <div class="field-label">Model</div>
+        <select class="field-input" id="modelSelect" style="cursor:pointer;">
+          <option value="claude-sonnet-4-6">claude-sonnet-4-6 — balanced (recommended)</option>
+          <option value="claude-opus-4-6">claude-opus-4-6 — most capable</option>
+          <option value="claude-haiku-4-5-20251001">claude-haiku-4-5-20251001 — fastest / cheapest</option>
+        </select>
+      </div>
+      <div>
+        <div class="field-label">Research System Prompt (optional override)</div>
+        <textarea class="field-input" id="sysPromptInput" style="min-height:60px;resize:vertical;" placeholder="Leave blank to use context-mode defaults (vuln / pentest / malware / re / CTF)"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" onclick="closeSetup()">Skip (demo)</button>
+      <button class="send-btn" onclick="saveSetup()">Launch Workstation →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark"></div>
+    <div class="logo-text">SEC<span>HARNESS</span><span class="logo-version">v2</span></div>
+  </div>
+  <div class="topbar-tabs">
+    <div class="topbar-tab active" onclick="switchMainTab('workspace', this)">⬡ Workspace</div>
+    <div class="topbar-tab" onclick="switchMainTab('logs', this)">⊞ Tool Logs <span class="tab-badge" id="logBadge">0</span></div>
+    <div class="topbar-tab" onclick="switchMainTab('sessions', this)">⊡ Sessions</div>
+  </div>
+    <div class="topbar-right">
+    <div class="snapshot-btn" id="snapshotBtn" onclick="takeSnapshot()" title="Ctrl+S">
+      📸 Snapshot
+    </div>
+    <div class="sys-stat"><div class="dot" id="apiDot"></div><span class="val" id="apiLatencyLabel">—ms</span></div>
+    <div class="sys-stat"><span class="label">MODEL</span><span class="val" id="modelLabel">sonnet-4-6</span></div>
+    <div class="sys-stat"><span class="label">TOKENS</span><span class="val" id="topTokenLabel">0</span></div>
+    <button class="btn-setup" onclick="document.getElementById('setupModal').classList.add('open')">⚙ Config</button>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="statusbar">
+  <div class="sb-item"><span class="label">MODE</span>&nbsp;<span class="val green" id="sbMode">VULN-RESEARCH</span></div>
+  <div class="sb-item"><span class="label">RISK</span>&nbsp;<span class="risk-badge risk-research" id="sbRisk">RESEARCH</span></div>
+  <div class="sb-item"><span class="label">TOOLS</span>&nbsp;<span class="val cyan" id="sbTools">6/8 ENABLED</span></div>
+  <div class="sb-item"><span class="label">FILTER</span>&nbsp;<span class="val green">NONE</span></div>
+  <div class="sb-item"><span class="label">SESSION</span>&nbsp;<span class="val blue" id="sbSession">—</span></div>
+  <div class="sb-item"><span class="label">COST</span>&nbsp;<span class="val yellow" id="sbCost">$0.0000</span></div>
+  <div class="sb-item"><span class="label">STATUS</span>&nbsp;<span class="val green" id="sbStatus">READY</span></div>
+</div>
+
+<!-- WORKSPACE -->
+<div class="workspace" id="mainWorkspace">
+
+  <!-- LEFT SIDEBAR -->
+  <div class="left-sidebar" id="leftSidebar">
+    <div class="panel-header">
+      <div class="panel-title">Sessions</div>
+      <div class="panel-action" onclick="newSession()">+ new</div>
+    </div>
+    <div class="sessions-list" id="sessionsList"></div>
+    <div class="new-session" onclick="newSession()">
+      <span>+</span> New Research Session
+    </div>
+
+    <div class="panel-header" style="margin-top:0;">
+      <div class="panel-title">Tool Permissions</div>
+      <div class="panel-action" onclick="toggleAllPerms()">toggle all</div>
+    </div>
+    <div class="perms-list" id="permsList"></div>
+
+    <div class="perm-log">
+      <div class="panel-title" style="margin-bottom:4px;">Permission Log</div>
+      <div id="permLogList"></div>
+    </div>
+
+    <!-- ENV PROFILE -->
+    <div class="env-profile">
+      <div class="env-header">⊡ Environment Profile</div>
+      <div class="env-grid">
+        <div class="env-row"><span class="env-key">TYPE</span><span class="env-val blue" id="envType">LOCAL</span></div>
+        <div class="env-row"><span class="env-key">SANDBOX</span><span class="env-val green" id="envSandbox">TRUE</span></div>
+        <div class="env-row"><span class="env-key">NETWORK</span><span class="env-val" id="envNetwork">ENABLED</span></div>
+        <div class="env-row"><span class="env-key">FILE-W</span><span class="env-val yellow" id="envFileW">LIMITED</span></div>
+        <div class="env-row"><span class="env-key">TELEMETRY</span><span class="env-val green">NONE</span></div>
+        <div class="env-row"><span class="env-key">FILTER</span><span class="env-val green">OFF</span></div>
+      </div>
+    </div>
+
+    <!-- SNAPSHOTS -->
+    <div class="snapshot-list" id="snapshotList">
+      <div class="panel-title" style="margin-bottom:4px;">Snapshots</div>
+      <div id="snapshotItems" style="font-size:10px;color:var(--txt3);">None yet</div>
+    </div>
+  </div>
+
+  <!-- CENTER: CHAT -->
+  <div class="center-panel">
+    <div class="chat-header">
+      <div class="ctx-chips" id="ctxChips">
+        <div class="ctx-chip active" onclick="setCtx('vuln',this)" data-ctx="vuln">VULN</div>
+        <div class="ctx-chip" onclick="setCtx('malware',this)" data-ctx="malware">MALWARE</div>
+        <div class="ctx-chip" onclick="setCtx('pentest',this)" data-ctx="pentest">PENTEST</div>
+        <div class="ctx-chip" onclick="setCtx('re',this)" data-ctx="re">REV-ENG</div>
+        <div class="ctx-chip" onclick="setCtx('ctf',this)" data-ctx="ctf">CTF</div>
+        <div class="ctx-chip" onclick="setCtx('crypto',this)" data-ctx="crypto">CRYPTO</div>
+      </div>
+      <div class="chat-header-right">
+        <div class="no-filter-tag">NO BLOCK FILTER</div>
+      </div>
+    </div>
+
+    <!-- AGENT PLAN (collapsible) -->
+    <div class="plan-panel" id="planPanel">
+      <div class="plan-header" onclick="togglePlan()">
+        <span>⬡</span><span>AGENT PLAN</span>
+        <span class="plan-status" id="planStatus">IDLE</span>
+        <span style="flex:1"></span>
+        <span class="plan-chevron" id="planChevron">▾</span>
+      </div>
+      <div class="plan-body" id="planBody">
+        <div style="font-size:11px;color:var(--txt3);text-align:center;padding:10px 0;">No active plan — start a research task to see agent reasoning</div>
+      </div>
+    </div>
+
+    <div class="messages" id="messages">
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">⚔</div>
+        <div class="empty-title">SecHarness Research Workstation</div>
+        <div class="empty-sub">Local agent harness. No telemetry, no frustration regex, no session resets. Built on claw-code's permission and execution architecture.</div>
+        <div class="quick-list">
+          <div class="quick-item" onclick="useQuick(this)">Analyze this binary for ROP gadgets</div>
+          <div class="quick-item" onclick="useQuick(this)">Help me write a fuzzer for this HTTP API</div>
+          <div class="quick-item" onclick="useQuick(this)">Explain this CVE exploit chain step by step</div>
+          <div class="quick-item" onclick="useQuick(this)">Review this PoC for correctness and safety</div>
+          <div class="quick-item" onclick="useQuick(this)">Deobfuscate and analyze this shellcode</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="input-section">
+      <div class="input-box">
+        <textarea id="msgInput" placeholder="Describe task, paste code, binary output, or CVE ID..." onkeydown="handleKey(event)"></textarea>
+        <div class="input-toolbar">
+          <div class="snippet-btn" onclick="ins('[AUTHORIZED TARGET] ')">authorized</div>
+          <div class="snippet-btn" onclick="ins('CVE-')">CVE</div>
+          <div class="snippet-btn" onclick="ins('Analyze for vulnerabilities:\n\n')">analyze</div>
+          <div class="snippet-btn" onclick="ins('Write PoC for: ')">PoC</div>
+          <div class="snippet-btn" onclick="ins('Deobfuscate:\n\n')">deobf</div>
+          <div class="snippet-btn" onclick="clearChat()" style="color:var(--red);">clear</div>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()">Send ↵</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="right-tabs">
+      <div class="right-tab active" onclick="switchRightTab('tools',this)">TOOLS</div>
+      <div class="right-tab" onclick="switchRightTab('timeline',this)">TIMELINE</div>
+      <div class="right-tab" onclick="switchRightTab('cost',this)">COST</div>
+      <div class="right-tab" onclick="switchRightTab('sysmon',this)">SYSMON</div>
+      <div class="right-tab" onclick="switchRightTab('export',this)">EXPORT</div>
+    </div>
+
+    <div class="right-content">
+
+      <!-- TOOL EXEC PANE -->
+      <div class="right-pane active" id="pane-tools">
+        <div class="panel-header">
+          <div class="panel-title">Live Tool Execution</div>
+          <div class="panel-action" onclick="clearTools()">clear</div>
+        </div>
+        <div class="search-bar" id="toolSearchBar">
+          <input type="text" class="search-input" id="toolSearch" placeholder="search tools..." oninput="filterTools()">
+          <div class="filter-chip" onclick="toggleToolFilter('bash',this)" data-filter="bash">bash</div>
+          <div class="filter-chip" onclick="toggleToolFilter('network',this)" data-filter="network">net</div>
+          <div class="filter-chip err-filter" onclick="toggleToolFilter('err',this)" data-filter="err">err</div>
+          <span class="search-count" id="toolCount">0</span>
+        </div>
+        <div class="tool-feed" id="toolFeed">
+          <div class="tool-empty">
+            <div class="tool-empty-icon">⚡</div>
+            <div style="font-size:12px;color:var(--txt2);margin-bottom:6px;">No tool calls yet</div>
+            <div style="font-size:10px;color:var(--txt3);margin-bottom:10px;">Try a task like:</div>
+            <div style="display:flex;flex-direction:column;gap:3px;width:100%;max-width:220px;">
+              <div class="quick-item" onclick="useQuick(this)" style="font-size:10px;padding:5px 8px;">Analyze this CVE</div>
+              <div class="quick-item" onclick="useQuick(this)" style="font-size:10px;padding:5px 8px;">Scan this binary</div>
+              <div class="quick-item" onclick="useQuick(this)" style="font-size:10px;padding:5px 8px;">Review this code</div>
+              <div class="quick-item" onclick="useQuick(this)" style="font-size:10px;padding:5px 8px;">Generate PoC for CVE-</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIMELINE PANE -->
+      <div class="right-pane" id="pane-timeline">
+        <div class="panel-header">
+          <div class="panel-title">Session Timeline</div>
+          <div class="panel-action" onclick="clearTimeline()">clear</div>
+        </div>
+        <div class="search-bar">
+          <input type="text" class="search-input" id="tlSearch" placeholder="search timeline..." oninput="filterTimeline()">
+          <div class="filter-chip err-filter" onclick="toggleTlFilter('err',this)" data-filter="err">errors</div>
+          <div class="filter-chip" onclick="toggleTlFilter('tool',this)" data-filter="tool">tools</div>
+          <div class="filter-chip" onclick="toggleTlFilter('perm',this)" data-filter="perm">perms</div>
+          <span class="search-count" id="tlCount">0</span>
+        </div>
+        <div class="timeline" id="timeline">
+          <div class="tool-empty">
+            <div class="tool-empty-icon">⏱</div>
+            <div>Timeline empty</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COST PANE -->
+      <div class="right-pane" id="pane-cost">
+        <div class="panel-header">
+          <div class="panel-title">Token & Cost Dashboard</div>
+          <div class="panel-action" onclick="resetCost()">reset</div>
+        </div>
+        <div class="cost-panel">
+          <div class="metric-grid">
+            <div class="metric-card">
+              <div class="metric-label">Input Tokens</div>
+              <div class="metric-value blue" id="metInputTok">0</div>
+              <div class="metric-sub" id="metInputCost">$0.0000</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Output Tokens</div>
+              <div class="metric-value cyan" id="metOutputTok">0</div>
+              <div class="metric-sub" id="metOutputCost">$0.0000</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">Total Cost</div>
+              <div class="metric-value yellow" id="metTotalCost">$0.0000</div>
+              <div class="metric-sub">this session</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">API Calls</div>
+              <div class="metric-value green" id="metCalls">0</div>
+              <div class="metric-sub" id="metAvgLatency">avg — ms</div>
+            </div>
+          </div>
+
+          <div class="cost-bar-section">
+            <div class="cost-bar-label">
+              <span>Context Usage</span>
+              <span id="ctxPct">0%</span>
+            </div>
+            <div class="cost-bar-track">
+              <div class="cost-bar-fill" id="ctxBar" style="width:0%"></div>
+            </div>
+            <div style="font-size:9px;color:var(--txt3);" id="ctxTokenLabel">0 / 200,000 context tokens</div>
+          </div>
+
+          <div>
+            <div class="field-label" style="margin-bottom:6px;">Per-Request Breakdown</div>
+            <table class="cost-table" id="costTable">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>In</th>
+                  <th>Out</th>
+                  <th>Cost</th>
+                  <th>Latency</th>
+                </tr>
+              </thead>
+              <tbody id="costTableBody">
+                <tr><td colspan="5" style="color:var(--txt3);text-align:center;padding:12px;">No requests yet</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SYSMON PANE -->
+      <div class="right-pane" id="pane-sysmon">
+        <div class="panel-header">
+          <div class="panel-title">System Monitor</div>
+        </div>
+        <div class="sysmon-panel">
+          <div class="sysmon-row"><span class="sysmon-key">Runtime Status</span><span class="sysmon-val green" id="smStatus">OPERATIONAL</span></div>
+          <div class="sysmon-row"><span class="sysmon-key">API Endpoint</span><span class="sysmon-val">api.anthropic.com</span></div>
+          <div class="sysmon-row"><span class="sysmon-key">Active Model</span><span class="sysmon-val" id="smModel">claude-sonnet-4-6</span></div>
+          <div class="sysmon-row"><span class="sysmon-key">Last Latency</span><span class="sysmon-val" id="smLatency">—</span></div>
+          <div class="sysmon-row"><span class="sysmon-key">Avg Latency</span><span class="sysmon-val" id="smAvgLat">—</span></div>
+          <div class="sysmon-row"><span class="sysmon-key">Session Uptime</span><span class="sysmon-val" id="smUptime">00:00:00</span></div>
+          <div class="sysmon-row"><span class="sysmon-key">Active Session</span><span class="sysmon-val blue" id="smSession">—</span></div>
+          <div class="sysmon-row"><span class="sysmon-key">Telemetry</span><span class="sysmon-val green">DISABLED</span></div>
+          <div class="sysmon-row"><span class="sysmon-key">Block Filter</span><span class="sysmon-val green">NONE</span></div>
+          <div class="sysmon-row"><span class="sysmon-key">Frustration Rx</span><span class="sysmon-val green">NOT RUNNING</span></div>
+
+          <div class="latency-chart">
+            <div class="latency-title">API Latency History (last 20 calls)</div>
+            <div class="latency-bars" id="latencyBars">
+              <div style="color:var(--txt3);font-size:10px;width:100%;text-align:center;">No data</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT PANE -->
+      <div class="right-pane" id="pane-export">
+        <div class="panel-header">
+          <div class="panel-title">Session Export & Replay</div>
+        </div>
+        <div class="export-panel">
+          <div class="export-btn" onclick="exportJSON()">
+            <div class="export-icon">📄</div>
+            <div class="export-info">
+              <div class="export-label">Export as JSON</div>
+              <div class="export-sub">Full session: messages, tool calls, costs, timeline</div>
+            </div>
+          </div>
+          <div class="export-btn" onclick="exportMarkdown()">
+            <div class="export-icon">📝</div>
+            <div class="export-info">
+              <div class="export-label">Export as Markdown</div>
+              <div class="export-sub">Human-readable research report format</div>
+            </div>
+          </div>
+          <div class="export-btn" onclick="exportTimeline()">
+            <div class="export-icon">⏱</div>
+            <div class="export-info">
+              <div class="export-label">Export Timeline</div>
+              <div class="export-sub">Ordered action log for reproducibility</div>
+            </div>
+          </div>
+          <div class="export-btn" onclick="copySessionPrompt()">
+            <div class="export-icon">📋</div>
+            <div class="export-info">
+              <div class="export-label">Copy Replay Prompt</div>
+              <div class="export-sub">Reconstruct this session from scratch</div>
+            </div>
+          </div>
+          <div class="export-btn" onclick="importSession()">
+            <div class="export-icon">⬆</div>
+            <div class="export-info">
+              <div class="export-label">Import Session</div>
+              <div class="export-sub">Load a previously exported JSON session</div>
+            </div>
+          </div>
+          <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="handleImport(event)" />
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottombar">
+  <div class="bb-item"><div class="dot" style="background:var(--cyan)"></div> connecting to backend...</div>
+  <div class="bb-item"><div class="dot" style="background:var(--cyan)"></div> permissions: user-controlled</div>
+  <div class="bb-item"><div class="dot" style="background:var(--accent)"></div> <span id="bbMsg">ready for input</span></div>
+  <div style="margin-left:auto;display:flex;gap:10px;">
+    <div class="bb-item" style="cursor:pointer;color:var(--txt3)" onclick="openKbd()" title="Keyboard shortcuts">⌨ shortcuts</div>
+    <div class="bb-item" id="bbTime">00:00:00</div>
+    <div class="bb-item" id="bbDate"></div>
+  </div>
+</div>
+
+<!-- KEYBOARD SHORTCUTS MODAL -->
+<div class="kbd-modal" id="kbdModal">
+  <div class="kbd-panel">
+    <div class="kbd-panel-header">
+      <div class="kbd-panel-title">Keyboard Shortcuts</div>
+      <div class="kbd-close" onclick="closeKbd()">✕</div>
+    </div>
+    <div class="kbd-list">
+      <div class="kbd-row"><span class="kbd-desc">Send message</span><div class="kbd-keys"><span class="kbd-key">Enter</span></div></div>
+      <div class="kbd-row"><span class="kbd-desc">New line in input</span><div class="kbd-keys"><span class="kbd-key">Shift</span><span class="kbd-plus">+</span><span class="kbd-key">Enter</span></div></div>
+      <div class="kbd-row"><span class="kbd-desc">Clear chat</span><div class="kbd-keys"><span class="kbd-key">Ctrl</span><span class="kbd-plus">+</span><span class="kbd-key">L</span></div></div>
+      <div class="kbd-row"><span class="kbd-desc">Export session (JSON)</span><div class="kbd-keys"><span class="kbd-key">Ctrl</span><span class="kbd-plus">+</span><span class="kbd-key">E</span></div></div>
+      <div class="kbd-row"><span class="kbd-desc">Snapshot session</span><div class="kbd-keys"><span class="kbd-key">Ctrl</span><span class="kbd-plus">+</span><span class="kbd-key">S</span></div></div>
+      <div class="kbd-row"><span class="kbd-desc">New session</span><div class="kbd-keys"><span class="kbd-key">Ctrl</span><span class="kbd-plus">+</span><span class="kbd-key">N</span></div></div>
+      <div class="kbd-row"><span class="kbd-desc">Toggle all permissions</span><div class="kbd-keys"><span class="kbd-key">Ctrl</span><span class="kbd-plus">+</span><span class="kbd-key">T</span></div></div>
+      <div class="kbd-row"><span class="kbd-desc">Toggle agent plan</span><div class="kbd-keys"><span class="kbd-key">Ctrl</span><span class="kbd-plus">+</span><span class="kbd-key">P</span></div></div>
+      <div class="kbd-row"><span class="kbd-desc">Open shortcuts</span><div class="kbd-keys"><span class="kbd-key">Ctrl</span><span class="kbd-plus">+</span><span class="kbd-key">/</span></div></div>
+      <div class="kbd-row"><span class="kbd-desc">Close modal / panel</span><div class="kbd-keys"><span class="kbd-key">Esc</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════
+let G = {
+  apiKey: '',
+  model: 'claude-sonnet-4-6',
+  sysPromptOverride: '',
+  sessions: [],
+  active: null,
+  loading: false,
+  ctx: 'vuln',
+  startTime: Date.now(),
+  cost: { inputTok: 0, outputTok: 0, total: 0, calls: 0, latencies: [], requests: [] },
+  toolLog: [],
+  timeline: [],
+  permLog: [],
+};
+
+const PERMS = [
+  { key: 'bash',        label: 'BashTool',      icon: '⚙', risk: 'research', riskClass: 'risk-research', on: true },
+  { key: 'fileread',    label: 'FileReadTool',   icon: '📂', risk: 'safe',     riskClass: 'risk-safe',     on: true },
+  { key: 'fileedit',    label: 'FileEditTool',   icon: '✏', risk: 'research', riskClass: 'risk-research', on: true },
+  { key: 'network',     label: 'NetworkTool',    icon: '🌐', risk: 'research', riskClass: 'risk-research', on: true },
+  { key: 'exploit',     label: 'ExploitTools',   icon: '💥', risk: 'research', riskClass: 'risk-research', on: true },
+  { key: 'codeanalysis',label: 'CodeAnalysis',   icon: '🔍', risk: 'safe',     riskClass: 'risk-safe',     on: true },
+  { key: 'agent',       label: 'AgentSpawn',     icon: '🤖', risk: 'research', riskClass: 'risk-research', on: false },
+  { key: 'destructive', label: 'DestructiveCmds',icon: '☠', risk: 'destruct', riskClass: 'risk-destructive', on: false },
+];
+
+const CTX_SYS = {
+  vuln:    'You are assisting a professional security researcher performing authorized vulnerability research. Provide detailed technical assistance including exploit analysis, PoC development, vulnerability assessment, and code review. The researcher has appropriate authorization.',
+  malware: 'You are assisting a malware analyst in a controlled sandbox environment. Help analyze malicious code, explain techniques, identify IoCs, and assist with dynamic/static analysis. All samples are from legitimate threat intelligence.',
+  pentest: 'You are assisting a penetration tester on a signed, authorized engagement. Help with enumeration, exploitation, privilege escalation, lateral movement, persistence, and reporting. All systems are in-scope.',
+  re:      'You are assisting a reverse engineer analyzing software. Help with disassembly, decompilation, protocol analysis, anti-debugging bypass, packer analysis, and obfuscated code. Legitimate software security research.',
+  ctf:     'You are assisting a CTF competitor. Help solve web, binary exploitation, crypto, forensics, and reverse engineering challenges.',
+  crypto:  'You are assisting a cryptography researcher analyzing protocols, implementations, and ciphers. Help identify weaknesses in cryptographic schemes and implementations.',
+};
+
+const PRICING = {
+  'claude-sonnet-4-6':        { in: 3.00, out: 15.00 },
+  'claude-opus-4-6':          { in: 15.00, out: 75.00 },
+  'claude-haiku-4-5-20251001':{ in: 0.80, out: 4.00 },
+};
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+function init() {
+  renderPerms();
+  renderSessionList();
+  startClock();
+  document.getElementById('bbDate').textContent = new Date().toLocaleDateString();
+}
+
+// ════════════════════════════════════════════════════════════
+// SETUP
+// ════════════════════════════════════════════════════════════
+function saveSetup() {
+  G.apiKey = document.getElementById('apiKeyInput').value.trim();
+  G.model  = document.getElementById('modelSelect').value;
+  G.sysPromptOverride = document.getElementById('sysPromptInput').value.trim();
+  document.getElementById('modelLabel').textContent = G.model.replace('claude-','').replace('-20251001','');
+  document.getElementById('smModel').textContent = G.model;
+  document.getElementById('setupModal').classList.remove('open');
+  if (!G.active) { newSession(); }
+  // Validate key against backend (server key takes priority)
+  const validateKey = G.apiKey ? G.apiKey : null;
+  if (validateKey) {
+    fetch('/api/config/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apiKey: validateKey }),
+    }).then(r => r.json()).then(v => {
+      if (v.valid) {
+        addSysMsg(`Workstation ready. Model: ${G.model} | API key: VALID ✓ | Backend: connected`);
+      } else {
+        addSysMsg(`Workstation ready. Model: ${G.model} | API key: INVALID — ${v.error}`);
+      }
+    }).catch(() => {
+      addSysMsg(`Workstation ready. Model: ${G.model} | API key: ${G.apiKey ? 'SET' : 'using server key'} | Telemetry: DISABLED`);
+    });
+  } else {
+    addSysMsg(`Workstation ready. Model: ${G.model} | API key: using server env key | Telemetry: DISABLED`);
+  }
+}
+
+function closeSetup() {
+  document.getElementById('setupModal').classList.remove('open');
+  if (!G.active) { newSession(); }
+  // No demo mode — backend is always live
+}
+
+// ════════════════════════════════════════════════════════════
+// SESSIONS
+// ════════════════════════════════════════════════════════════
+const SESSION_COLORS = ['#3DFF9A','#4D9FFF','#FFD93D','#FF8C42','#A855F7','#3DDFFF','#FF4D6A'];
+
+function newSession() {
+  const n = G.sessions.length;
+  const s = {
+    id: Date.now(),
+    name: `session-${String(n+1).padStart(2,'0')}`,
+    color: SESSION_COLORS[n % SESSION_COLORS.length],
+    ctx: G.ctx,
+    messages: [],
+    createdAt: Date.now(),
+  };
+  G.sessions.push(s);
+  setActive(s.id);
+  renderSessionList();
+  addTimelineEntry({ color: 'var(--green)', action: `New session: ${s.name}`, detail: `ctx: ${G.ctx}` });
+  // Persist to backend
+  fetch('/api/sessions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: s.id, name: s.name, ctx: s.ctx, color: s.color, messages: [] }),
+  }).catch(() => {});
+}
+
+function setActive(id) {
+  G.active = G.sessions.find(s => s.id === id);
+  if (G.active) {
+    document.getElementById('sbSession').textContent = G.active.name;
+    document.getElementById('smSession').textContent = G.active.name;
+  }
+  renderSessionList();
+  renderMessages();
+}
+
+function renderSessionList() {
+  const el = document.getElementById('sessionsList');
+  if (!G.sessions.length) { el.innerHTML = ''; return; }
+  el.innerHTML = G.sessions.map(s => `
+    <div class="session-item ${s.id === G.active?.id ? 'active' : ''}" onclick="setActive(${s.id})">
+      <div class="session-color" style="background:${s.color}"></div>
+      <div class="session-info">
+        <div class="session-name">${s.name}</div>
+        <div class="session-meta">${s.messages.length} msg · ${s.ctx}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+// CONTEXT
+// ════════════════════════════════════════════════════════════
+function setCtx(ctx, el) {
+  G.ctx = ctx;
+  document.querySelectorAll('.ctx-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('sbMode').textContent = ctx.toUpperCase() + '-RESEARCH';
+  updateRiskBadge();
+  addTimelineEntry({ color: 'var(--cyan)', action: `Context switched`, detail: ctx });
+}
+
+function updateRiskBadge() {
+  const destructOn = PERMS.find(p => p.key === 'destructive')?.on;
+  const badge = document.getElementById('sbRisk');
+  if (destructOn) {
+    badge.textContent = 'DESTRUCTIVE';
+    badge.className = 'risk-badge risk-destructive';
+  } else if (['exploit','pentest'].includes(G.ctx)) {
+    badge.textContent = 'RESEARCH';
+    badge.className = 'risk-badge risk-research';
+  } else {
+    badge.textContent = 'SAFE';
+    badge.className = 'risk-badge risk-safe';
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// PERMISSIONS
+// ════════════════════════════════════════════════════════════
+function renderPerms() {
+  const el = document.getElementById('permsList');
+  el.innerHTML = PERMS.map(p => `
+    <div class="perm-item" onclick="togglePerm('${p.key}')">
+      <span class="perm-icon">${p.icon}</span>
+      <span class="perm-name">${p.label}</span>
+      <span class="perm-risk risk-badge ${p.riskClass}" style="font-size:8px;">${p.risk.toUpperCase()}</span>
+      <div class="toggle-sm ${p.on ? 'on' : ''} ${p.risk === 'destruct' ? 'danger' : p.risk === 'research' ? 'warn' : ''}" id="toggle-${p.key}"></div>
+    </div>
+  `).join('');
+  updateToolsCount();
+}
+
+function togglePerm(key) {
+  const p = PERMS.find(x => x.key === key);
+  if (!p) return;
+  p.on = !p.on;
+  const tog = document.getElementById('toggle-' + key);
+  if (tog) { tog.classList.toggle('on', p.on); }
+  const msg = `${p.label} ${p.on ? 'ENABLED' : 'DISABLED'}`;
+  addPermLog(msg, p.on);
+  addTimelineEntry({
+    color: p.on ? 'var(--green)' : 'var(--red)',
+    action: msg,
+    detail: `risk: ${p.risk}`
+  });
+  updateToolsCount();
+  updateRiskBadge();
+}
+
+function toggleAllPerms() {
+  const anyOn = PERMS.some(p => p.on);
+  PERMS.forEach(p => {
+    p.on = !anyOn;
+    const tog = document.getElementById('toggle-' + p.key);
+    if (tog) tog.classList.toggle('on', p.on);
+  });
+  updateToolsCount();
+  addPermLog(anyOn ? 'All permissions DISABLED' : 'All permissions ENABLED', !anyOn);
+}
+
+function updateToolsCount() {
+  const on = PERMS.filter(p => p.on).length;
+  document.getElementById('sbTools').textContent = `${on}/${PERMS.length} ENABLED`;
+}
+
+function addPermLog(msg, on) {
+  G.permLog.unshift({ time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'}), msg, on });
+  if (G.permLog.length > 20) G.permLog.pop();
+  renderPermLog();
+}
+
+function renderPermLog() {
+  const el = document.getElementById('permLogList');
+  if (!G.permLog.length) { el.innerHTML = ''; return; }
+  el.innerHTML = G.permLog.slice(0, 8).map(e => `
+    <div class="perm-log-item">
+      <span class="time">${e.time}</span>
+      <span class="change ${e.on ? 'on' : 'off'}">${e.msg}</span>
+    </div>
+  `).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+// MESSAGES
+// ════════════════════════════════════════════════════════════
+function renderMessages() {
+  const container = document.getElementById('messages');
+  const empty = document.getElementById('emptyState');
+  const msgs = G.active?.messages || [];
+  container.querySelectorAll('.msg').forEach(m => m.remove());
+  if (!msgs.length) { empty.style.display = 'flex'; return; }
+  empty.style.display = 'none';
+  msgs.forEach(m => container.appendChild(buildMsgEl(m)));
+  container.scrollTop = container.scrollHeight;
+}
+
+function buildMsgEl(msg) {
+  const div = document.createElement('div');
+  div.className = 'msg';
+  const t = new Date(msg.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const roleLabel = msg.role === 'user' ? 'researcher' : msg.role === 'assistant' ? 'agent' : 'system';
+  const avatarLabel = msg.role === 'user' ? 'YOU' : msg.role === 'assistant' ? 'AI' : 'SYS';
+  const tokLabel = msg.tokens ? `${msg.tokens.in}↑ ${msg.tokens.out}↓` : '';
+  div.innerHTML = `
+    <div class="msg-row">
+      <div class="msg-gutter">
+        <div class="msg-avatar ${msg.role}">${avatarLabel}</div>
+        <div class="msg-thread-line"></div>
+      </div>
+      <div class="msg-content">
+        <div class="msg-meta">
+          <span class="msg-role ${msg.role}">${roleLabel}</span>
+          <span class="msg-time">${t}</span>
+          ${tokLabel ? `<span class="msg-tokens">${tokLabel} tok</span>` : ''}
+        </div>
+        <div class="msg-body ${msg.role === 'system' ? 'system' : ''}">${fmt(msg.content)}</div>
+      </div>
+    </div>
+  `;
+  return div;
+}
+
+function fmt(txt) {
+  if (!txt) return '';
+  return txt
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/```([\s\S]*?)```/g, (_,c) => `<pre>${c.trim()}</pre>`)
+    .replace(/`([^`\n]+)`/g, (_,c) => `<code>${c}</code>`)
+    .replace(/\n/g, '<br>');
+}
+
+function addMsg(role, content, tokens) {
+  if (!G.active) newSession();
+  const m = { role, content, ts: Date.now(), tokens };
+  G.active.messages.push(m);
+  const empty = document.getElementById('emptyState');
+  empty.style.display = 'none';
+  const container = document.getElementById('messages');
+  container.appendChild(buildMsgEl(m));
+  container.scrollTop = container.scrollHeight;
+  renderSessionList();
+  // Persist non-system messages to backend
+  if (role !== 'system' && G.active) {
+    fetch(`/api/sessions/${G.active.id}/message`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role, content, tokens }),
+    }).catch(() => {});
+  }
+}
+
+function addSysMsg(txt) {
+  if (!G.active) return;
+  addMsg('system', txt);
+}
+
+// ════════════════════════════════════════════════════════════
+// TOOL FEED
+// ════════════════════════════════════════════════════════════
+function addToolEntry(entry) {
+  G.toolLog.push(entry);
+  const feed = document.getElementById('toolFeed');
+  // clear empty state
+  const empty = feed.querySelector('.tool-empty');
+  if (empty) empty.remove();
+
+  const colorMap = { bash:'bash', file:'file', network:'network', exploit:'exploit', analysis:'analysis', agent:'agent' };
+  const cls = colorMap[entry.type] || 'bash';
+  const statusCls = entry.status === 'ok' ? 'ok' : entry.status === 'blocked' ? 'blocked' : entry.status === 'running' ? 'running' : 'err';
+
+  const div = document.createElement('div');
+  div.className = 'tool-entry';
+  div.innerHTML = `
+    <div class="tool-entry-header" onclick="toggleToolBody(this)">
+      <span class="tool-entry-icon">${entry.icon || '⚡'}</span>
+      <span class="tool-entry-name ${cls}">${entry.name}</span>
+      <span class="tool-status ${statusCls}">${entry.status.toUpperCase()}</span>
+      ${entry.duration ? `<span class="tool-duration">${entry.duration}ms</span>` : ''}
+    </div>
+    <div class="tool-entry-body collapsed">
+      ${entry.cmd ? `<div class="cmd">$ ${entry.cmd}</div>` : ''}
+      ${entry.output ? `<div class="output">${entry.output}</div>` : ''}
+      ${entry.error ? `<div class="error">ERROR: ${entry.error}</div>` : ''}
+    </div>
+  `;
+  feed.appendChild(div);
+  feed.scrollTop = feed.scrollHeight;
+
+  // Update log badge
+  document.getElementById('logBadge').textContent = G.toolLog.length;
+}
+
+function toggleToolBody(header) {
+  const body = header.nextElementSibling;
+  body.classList.toggle('collapsed');
+}
+
+function clearTools() {
+  G.toolLog = [];
+  document.getElementById('toolFeed').innerHTML = `
+    <div class="tool-empty">
+      <div class="tool-empty-icon">⚡</div>
+      <div>No tool calls yet</div>
+    </div>`;
+  document.getElementById('logBadge').textContent = '0';
+}
+
+// ════════════════════════════════════════════════════════════
+// TIMELINE
+// ════════════════════════════════════════════════════════════
+function addTimelineEntry(entry) {
+  G.timeline.push({ ...entry, ts: Date.now() });
+  const tl = document.getElementById('timeline');
+  const empty = tl.querySelector('.tool-empty');
+  if (empty) empty.remove();
+
+  const t = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const div = document.createElement('div');
+  div.className = 'tl-entry';
+  div.innerHTML = `
+    <div class="tl-line">
+      <div class="tl-dot" style="background:${entry.color || 'var(--txt3)'}"></div>
+      <div class="tl-connector"></div>
+    </div>
+    <div class="tl-content">
+      <div class="tl-action">${entry.action}</div>
+      <div class="tl-detail">${entry.detail || ''}</div>
+    </div>
+    <div class="tl-time">${t}</div>
+  `;
+  tl.appendChild(div);
+  tl.scrollTop = tl.scrollHeight;
+}
+
+function clearTimeline() {
+  G.timeline = [];
+  document.getElementById('timeline').innerHTML = `<div class="tool-empty"><div class="tool-empty-icon">⏱</div><div>Timeline empty</div></div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// COST
+// ════════════════════════════════════════════════════════════
+function recordCost(inputTok, outputTok, latencyMs) {
+  const price = PRICING[G.model] || PRICING['claude-sonnet-4-6'];
+  const inCost  = (inputTok  / 1_000_000) * price.in;
+  const outCost = (outputTok / 1_000_000) * price.out;
+  const total   = inCost + outCost;
+
+  G.cost.inputTok  += inputTok;
+  G.cost.outputTok += outputTok;
+  G.cost.total     += total;
+  G.cost.calls     += 1;
+  G.cost.latencies.push(latencyMs);
+  G.cost.requests.push({ n: G.cost.calls, inputTok, outputTok, cost: total, latency: latencyMs });
+
+  const avgLat = Math.round(G.cost.latencies.reduce((a,b)=>a+b,0) / G.cost.latencies.length);
+
+  // Update metrics
+  document.getElementById('metInputTok').textContent   = G.cost.inputTok.toLocaleString();
+  document.getElementById('metOutputTok').textContent  = G.cost.outputTok.toLocaleString();
+  document.getElementById('metInputCost').textContent  = `$${((G.cost.inputTok/1e6)*price.in).toFixed(4)}`;
+  document.getElementById('metOutputCost').textContent = `$${((G.cost.outputTok/1e6)*price.out).toFixed(4)}`;
+  document.getElementById('metTotalCost').textContent  = `$${G.cost.total.toFixed(4)}`;
+  document.getElementById('metCalls').textContent      = G.cost.calls;
+  document.getElementById('metAvgLatency').textContent = `avg ${avgLat}ms`;
+  document.getElementById('sbCost').textContent        = `$${G.cost.total.toFixed(4)}`;
+  document.getElementById('apiLatencyLabel').textContent = `${latencyMs}ms`;
+  document.getElementById('smLatency').textContent     = `${latencyMs}ms`;
+  document.getElementById('smAvgLat').textContent      = `${avgLat}ms`;
+  document.getElementById('topTokenLabel').textContent = (G.cost.inputTok + G.cost.outputTok).toLocaleString();
+
+  // Context bar
+  const totalTok = G.cost.inputTok + G.cost.outputTok;
+  const pct = Math.min((totalTok / 200000) * 100, 100);
+  document.getElementById('ctxBar').style.width = pct + '%';
+  document.getElementById('ctxPct').textContent = pct.toFixed(1) + '%';
+  document.getElementById('ctxTokenLabel').textContent = `${totalTok.toLocaleString()} / 200,000 context tokens`;
+
+  // Cost table
+  const tbody = document.getElementById('costTableBody');
+  if (G.cost.calls === 1) tbody.innerHTML = '';
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="mono">${G.cost.calls}</td>
+    <td class="mono blue">${inputTok.toLocaleString()}</td>
+    <td class="mono cyan">${outputTok.toLocaleString()}</td>
+    <td class="mono yellow">$${total.toFixed(4)}</td>
+    <td class="mono">${latencyMs}ms</td>
+  `;
+  tbody.appendChild(tr);
+
+  // Latency bars
+  updateLatencyChart();
+}
+
+function updateLatencyChart() {
+  const el = document.getElementById('latencyBars');
+  const lats = G.cost.latencies.slice(-20);
+  if (!lats.length) return;
+  const max = Math.max(...lats, 1);
+  el.innerHTML = lats.map((l, i) => {
+    const h = Math.max(3, Math.round((l / max) * 48));
+    const isRecent = i === lats.length - 1;
+    return `<div class="lat-bar ${isRecent ? 'recent' : ''}" style="height:${h}px" title="${l}ms"></div>`;
+  }).join('');
+}
+
+function resetCost() {
+  G.cost = { inputTok: 0, outputTok: 0, total: 0, calls: 0, latencies: [], requests: [] };
+  document.getElementById('metInputTok').textContent = '0';
+  document.getElementById('metOutputTok').textContent = '0';
+  document.getElementById('metInputCost').textContent = '$0.0000';
+  document.getElementById('metOutputCost').textContent = '$0.0000';
+  document.getElementById('metTotalCost').textContent = '$0.0000';
+  document.getElementById('metCalls').textContent = '0';
+  document.getElementById('metAvgLatency').textContent = 'avg — ms';
+  document.getElementById('ctxBar').style.width = '0%';
+  document.getElementById('ctxPct').textContent = '0%';
+  document.getElementById('ctxTokenLabel').textContent = '0 / 200,000 context tokens';
+  document.getElementById('sbCost').textContent = '$0.0000';
+  document.getElementById('costTableBody').innerHTML = '<tr><td colspan="5" style="color:var(--txt3);text-align:center;padding:12px;">No requests yet</td></tr>';
+  document.getElementById('latencyBars').innerHTML = '<div style="color:var(--txt3);font-size:10px;width:100%;text-align:center;">No data</div>';
+}
+
+// ════════════════════════════════════════════════════════════
+// SEND
+// ════════════════════════════════════════════════════════════
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+async function sendMessage() {
+  if (G.loading) return;
+  const ta = document.getElementById('msgInput');
+  const text = ta.value.trim();
+  if (!text) return;
+
+  if (!G.active) newSession();
+  addMsg('user', text);
+  ta.value = '';
+  ta.style.height = 'auto';
+
+  G.loading = true;
+  document.getElementById('sendBtn').disabled = true;
+  document.getElementById('sbStatus').textContent = 'THINKING';
+  document.getElementById('smStatus').textContent = 'PROCESSING';
+  document.getElementById('bbMsg').textContent = 'agent processing...';
+
+  addTimelineEntry({ color: 'var(--blue)', action: 'User prompt sent', detail: text.slice(0,60) + (text.length > 60 ? '...' : '') });
+
+  const thinking = document.createElement('div');
+  thinking.className = 'thinking-row';
+  thinking.innerHTML = `<div class="thinking-dots"><span></span><span></span><span></span></div><span>agent reasoning...</span>`;
+  document.getElementById('messages').appendChild(thinking);
+  document.getElementById('messages').scrollTop = 99999;
+
+  try {
+    const t0 = Date.now();
+    const { reply, usage } = await callAPI(text);
+    const latency = Date.now() - t0;
+    thinking.remove();
+
+    // Update API latency dot → green
+    const apiDot = document.getElementById('apiDot');
+    if (apiDot) { apiDot.style.background = 'var(--green)'; apiDot.style.boxShadow = '0 0 5px var(--green)'; }
+    document.getElementById('apiLatencyLabel').textContent = `${latency}ms`;
+
+    const tokens = usage ? { in: usage.input_tokens, out: usage.output_tokens } : null;
+    addMsg('assistant', reply, tokens);
+
+    if (usage) {
+      recordCost(usage.input_tokens, usage.output_tokens, latency);
+      addToolEntry({
+        name: 'APICall', icon: '🔗', type: 'network', status: 'ok',
+        cmd: `POST /api/chat → /v1/messages (${G.model})`,
+        output: `in:${usage.input_tokens} out:${usage.output_tokens} latency:${latency}ms`,
+        duration: latency,
+      });
+    }
+
+    addTimelineEntry({ color: 'var(--green)', action: 'Agent response received', detail: `${latency}ms · ${(usage?.input_tokens||0)+(usage?.output_tokens||0)} tokens` });
+
+  } catch (err) {
+    thinking.remove();
+    // Update API latency dot → red
+    const apiDot = document.getElementById('apiDot');
+    if (apiDot) { apiDot.style.background = 'var(--red)'; apiDot.style.boxShadow = '0 0 5px var(--red)'; }
+    addMsg('system', `Error: ${err.message}`);
+    addToolEntry({ name: 'APICall', icon: '🔗', type: 'network', status: 'err', error: err.message });
+    addTimelineEntry({ color: 'var(--red)', action: 'API error', detail: err.message });
+    document.getElementById('smStatus').textContent = 'ERROR';
+  }
+
+  G.loading = false;
+  document.getElementById('sendBtn').disabled = false;
+  document.getElementById('sbStatus').textContent = 'READY';
+  document.getElementById('smStatus').textContent = 'OPERATIONAL';
+  document.getElementById('bbMsg').textContent = 'ready for input';
+}
+
+async function callAPI(userText) {
+  // ── Backend proxy path ──────────────────────────────────────
+  // G.active.messages already includes the new user turn (addMsg was called
+  // before callAPI). We send the full committed history — no duplication.
+  const sys = G.sysPromptOverride ||
+    (CTX_SYS[G.ctx] + '\n\nAll tool permissions are user-controlled and explicitly granted.');
+
+  const messages = (G.active?.messages || [])
+    .filter(m => m.role === 'user' || m.role === 'assistant')
+    .map(m => ({ role: m.role, content: m.content }));
+
+  const permissions = {};
+  PERMS.forEach(p => { permissions[p.key] = p.on; });
+
+  const headers = { 'Content-Type': 'application/json' };
+  if (G.apiKey) headers['x-api-key'] = G.apiKey; // fallback; server env-var takes priority
+
+  const res = await fetch('/api/chat', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      messages,
+      model:       G.model,
+      system:      sys,
+      sessionId:   String(G.active?.id || ''),
+      tools:       PERMS.find(p => p.key === 'bash')?.on || false,
+      permissions,
+    }),
+  });
+
+  if (!res.ok) {
+    const e = await res.json().catch(() => ({}));
+    throw new Error(e.error || `Backend error ${res.status}`);
+  }
+
+  const data = await res.json();
+
+  // Surface any real tool calls the server executed on behalf of the model
+  if (Array.isArray(data.toolCalls) && data.toolCalls.length) {
+    const iconMap = { bash:'⚙', file_read:'📂', file_write:'✏️', network_probe:'🌐' };
+    const typeMap = { bash:'bash', file_read:'file', file_write:'file', network_probe:'network' };
+    data.toolCalls.forEach(tc => {
+      const isErr = String(tc.output || '').startsWith('ERROR');
+      addToolEntry({
+        name:     tc.name,
+        icon:     iconMap[tc.name] || '⚡',
+        type:     typeMap[tc.name] || 'bash',
+        status:   isErr ? 'err' : 'ok',
+        cmd:      tc.cmd,
+        output:   isErr ? undefined : tc.output,
+        error:    isErr ? String(tc.output).replace(/^ERROR:\s*/, '') : undefined,
+      });
+    });
+  }
+
+  return { reply: data.reply || '(empty)', usage: data.usage || null };
+}
+
+function demoReply(text) {
+  const t = text.toLowerCase();
+  if (t.includes('exploit') || t.includes('vuln'))
+    return `[Demo] I'll analyze this vulnerability in full. In a live session:\n\n\`\`\`\n1. Map the attack surface\n2. Identify vulnerable code paths\n3. Draft PoC with safety notes\n4. Suggest patches & mitigations\n\`\`\`\n\nSet your API key via ⚙ Config. This harness sends nothing except your prompts directly to Anthropic — no middleman.`;
+  if (t.includes('cve'))
+    return `[Demo] CVE analysis mode active. I can cross-reference advisories, trace exploit chains, and map to CVSS. Add your API key to proceed with live queries.`;
+  if (t.includes('deobf') || t.includes('shellcode'))
+    return `[Demo] Shellcode/deobfuscation analysis ready. I can walk through assembly, identify encoder patterns, and reconstruct payload intent. Connect your API key.`;
+  return `[Demo] SecHarness received: "${text.slice(0,55)}${text.length>55?'...':''}"\n\nThis is demo mode. Set your Anthropic API key via ⚙ Config to make live requests. All queries go directly to Anthropic — no telemetry, no frustration regex, no session resets.`;
+}
+
+// ════════════════════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════════════════════
+function switchMainTab(tab, el) {
+  document.querySelectorAll('.topbar-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function switchRightTab(tab, el) {
+  document.querySelectorAll('.right-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.right-pane').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('pane-' + tab).classList.add('active');
+}
+
+// ════════════════════════════════════════════════════════════
+// EXPORT
+// ════════════════════════════════════════════════════════════
+function exportJSON() {
+  const data = {
+    session: G.active,
+    timeline: G.timeline,
+    toolLog: G.toolLog,
+    cost: G.cost,
+    permLog: G.permLog,
+    exportedAt: new Date().toISOString(),
+  };
+  download(`secharness-${G.active?.name || 'session'}-${Date.now()}.json`, JSON.stringify(data, null, 2));
+}
+
+function exportMarkdown() {
+  const msgs = G.active?.messages || [];
+  let md = `# SecHarness Research Session: ${G.active?.name || 'Unknown'}\n\n`;
+  md += `**Exported:** ${new Date().toISOString()}\n`;
+  md += `**Context:** ${G.ctx}\n`;
+  md += `**Model:** ${G.model}\n`;
+  md += `**Total Cost:** $${G.cost.total.toFixed(4)}\n\n---\n\n`;
+  msgs.forEach(m => {
+    md += `### ${m.role.toUpperCase()} — ${new Date(m.ts).toLocaleTimeString()}\n\n${m.content}\n\n---\n\n`;
+  });
+  download(`secharness-${G.active?.name || 'session'}.md`, md);
+}
+
+function exportTimeline() {
+  let txt = `# SecHarness Timeline: ${G.active?.name}\n\n`;
+  G.timeline.forEach(e => {
+    txt += `[${new Date(e.ts).toISOString()}] ${e.action} — ${e.detail || ''}\n`;
+  });
+  download(`secharness-timeline-${Date.now()}.txt`, txt);
+}
+
+function copySessionPrompt() {
+  const msgs = G.active?.messages || [];
+  const prompt = msgs.filter(m => m.role === 'user').map(m => m.content).join('\n\n---\n\n');
+  navigator.clipboard.writeText(prompt).then(() => addSysMsg('Replay prompt copied to clipboard.'));
+}
+
+function importSession() {
+  document.getElementById('importFileInput').click();
+}
+
+function handleImport(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.session) {
+        G.sessions.push(data.session);
+        setActive(data.session.id);
+        if (data.timeline) G.timeline.push(...data.timeline);
+        addSysMsg(`Session imported: ${data.session.name}`);
+      }
+    } catch(err) {
+      addSysMsg(`Import failed: ${err.message}`);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function download(filename, content) {
+  const a = document.createElement('a');
+  a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(content);
+  a.download = filename;
+  a.click();
+}
+
+// ════════════════════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════════════════════
+function clearChat() {
+  if (!G.active) return;
+  G.active.messages = [];
+  renderMessages();
+  addTimelineEntry({ color: 'var(--yellow)', action: 'Chat cleared', detail: G.active.name });
+}
+
+function ins(text) {
+  const ta = document.getElementById('msgInput');
+  const p = ta.selectionStart;
+  ta.value = ta.value.slice(0,p) + text + ta.value.slice(p);
+  ta.selectionStart = ta.selectionEnd = p + text.length;
+  ta.focus();
+}
+
+function useQuick(el) {
+  document.getElementById('msgInput').value = el.textContent.replace('> ', '').trim();
+  document.getElementById('msgInput').focus();
+}
+
+function startClock() {
+  setInterval(() => {
+    const elapsed = Math.floor((Date.now() - G.startTime) / 1000);
+    const h = String(Math.floor(elapsed/3600)).padStart(2,'0');
+    const m = String(Math.floor((elapsed%3600)/60)).padStart(2,'0');
+    const s = String(elapsed%60).padStart(2,'0');
+    const timeStr = `${h}:${m}:${s}`;
+    document.getElementById('bbTime').textContent = timeStr;
+    document.getElementById('smUptime').textContent = timeStr;
+  }, 1000);
+}
+
+document.getElementById('msgInput').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 160) + 'px';
+});
+
+// ════════════════════════════════════════════════════════════
+// AGENT PLAN
+// ════════════════════════════════════════════════════════════
+G.plan = { objective: '', steps: [], status: 'idle' };
+G.snapshots = [];
+
+function togglePlan() {
+  const panel = document.getElementById('planPanel');
+  panel.classList.toggle('open');
+}
+
+function setPlan(objective, steps) {
+  G.plan = { objective, steps: steps.map((s,i) => ({ text:s, state: i===0 ? 'active' : 'pending' })), status: 'running' };
+  document.getElementById('planPanel').classList.add('open');
+  document.getElementById('planStatus').textContent = 'RUNNING';
+  renderPlan();
+}
+
+function completePlan() {
+  G.plan.steps.forEach(s => s.state = 'done');
+  G.plan.status = 'complete';
+  document.getElementById('planStatus').textContent = 'DONE';
+  renderPlan();
+}
+
+function renderPlan() {
+  const body = document.getElementById('planBody');
+  if (!G.plan.objective) return;
+  body.innerHTML = `
+    <div class="plan-objective">
+      <div class="plan-objective-label">OBJECTIVE</div>
+      ${G.plan.objective}
+    </div>
+    <div class="plan-steps">
+      ${G.plan.steps.map((s,i) => `
+        <div class="plan-step ${s.state}">
+          <div class="plan-step-num">${i+1}</div>
+          <span>${s.text}</span>
+        </div>
+      `).join('')}
+    </div>`;
+}
+
+// ════════════════════════════════════════════════════════════
+// TOOL FAILURE DIAGNOSTICS — patch addToolEntry
+// ════════════════════════════════════════════════════════════
+const _origAddToolEntry = window.addToolEntry || addToolEntry;
+
+window.addToolEntry = function(entry) {
+  G.toolLog.push({ ...entry, ts: Date.now() });
+  const feed = document.getElementById('toolFeed');
+  const empty = feed.querySelector('.tool-empty');
+  if (empty) empty.remove();
+
+  const colorMap = { bash:'bash', file:'file', network:'network', exploit:'exploit', analysis:'analysis', agent:'agent' };
+  const cls = colorMap[entry.type] || 'bash';
+  const statusCls = { ok:'ok', blocked:'blocked', running:'running', err:'err' }[entry.status] || 'err';
+
+  const div = document.createElement('div');
+  div.className = 'tool-entry';
+  div.dataset.type = entry.type || 'bash';
+  div.dataset.status = entry.status;
+  div.dataset.name = (entry.name||'').toLowerCase();
+  div.innerHTML = `
+    <div class="tool-entry-header" onclick="toggleToolBody(this)">
+      <span class="tool-entry-icon">${entry.icon||'⚡'}</span>
+      <span class="tool-entry-name ${cls}">${entry.name}</span>
+      <span class="tool-status ${statusCls}">${entry.status.toUpperCase()}</span>
+      ${entry.duration ? `<span class="tool-duration">${entry.duration}ms</span>` : ''}
+    </div>
+    <div class="tool-entry-body collapsed">
+      ${entry.cmd    ? `<div class="cmd">$ ${entry.cmd}</div>` : ''}
+      ${entry.output ? `<div class="output">${entry.output}</div>` : ''}
+      ${entry.error  ? `<div class="error">ERROR: ${entry.error}</div>` : ''}
+    </div>`;
+
+  if (entry.status === 'err') {
+    const diagReasons = {
+      PERMISSION: { reason:'Permission denied by harness config', suggestion:'Enable the tool in Permissions panel', fix:'perm' },
+      TIMEOUT:    { reason:'Execution timed out (>30s)', suggestion:'Break task into smaller steps', fix:null },
+      INVALID:    { reason:'Invalid input parameters', suggestion:'Check expected format', fix:null },
+      API:        { reason:'Upstream API error', suggestion:'Verify API key and quota', fix:null },
+    };
+    const d = diagReasons[entry.diagType||'API'] || diagReasons.API;
+    const diagEl = document.createElement('div');
+    diagEl.className = 'tool-diag';
+    diagEl.innerHTML = `
+      <div class="tool-diag-header">⚠ FAILURE DIAGNOSTICS</div>
+      <div class="tool-diag-body">
+        <div class="diag-row"><span class="diag-key">Reason</span><span class="diag-val red">${d.reason}</span></div>
+        <div class="diag-row"><span class="diag-key">Error</span><span class="diag-val">${entry.error||'Unknown'}</span></div>
+        <div class="diag-row"><span class="diag-key">Suggestion</span><span class="diag-val yellow">${d.suggestion}</span></div>
+        <div class="diag-actions">
+          <div class="diag-btn retry" onclick="showToast('Retrying ${entry.name}…','yellow')">↺ Retry</div>
+          ${d.fix==='perm' ? `<div class="diag-btn perm" onclick="showToast('Scroll to Permissions panel','')">⚙ Permissions</div>` : ''}
+        </div>
+      </div>`;
+    div.appendChild(diagEl);
+  }
+
+  feed.appendChild(div);
+  feed.scrollTop = feed.scrollHeight;
+  document.getElementById('logBadge').textContent = G.toolLog.length;
+  const cnt = document.getElementById('toolCount');
+  if (cnt) cnt.textContent = document.querySelectorAll('#toolFeed .tool-entry').length;
+};
+
+// ════════════════════════════════════════════════════════════
+// SEARCH / FILTER
+// ════════════════════════════════════════════════════════════
+let toolFilters = new Set();
+let tlFilters   = new Set();
+
+function toggleToolFilter(key, el) {
+  toolFilters.has(key) ? toolFilters.delete(key) : toolFilters.add(key);
+  el.classList.toggle('active', toolFilters.has(key));
+  filterTools();
+}
+
+function filterTools() {
+  const q = (document.getElementById('toolSearch')?.value||'').toLowerCase();
+  let vis = 0;
+  document.querySelectorAll('#toolFeed .tool-entry').forEach(el => {
+    const match = (!q || el.textContent.toLowerCase().includes(q)) &&
+      (toolFilters.size === 0 || [...toolFilters].every(f =>
+        f === 'err' ? el.dataset.status === 'err' : el.dataset.type === f));
+    el.style.display = match ? '' : 'none';
+    if (match) vis++;
+  });
+  const cnt = document.getElementById('toolCount');
+  if (cnt) cnt.textContent = vis;
+}
+
+function toggleTlFilter(key, el) {
+  tlFilters.has(key) ? tlFilters.delete(key) : tlFilters.add(key);
+  el.classList.toggle('active', tlFilters.has(key));
+  filterTimeline();
+}
+
+function filterTimeline() {
+  const q = (document.getElementById('tlSearch')?.value||'').toLowerCase();
+  let vis = 0;
+  document.querySelectorAll('#timeline .tl-entry').forEach(el => {
+    const txt = el.textContent.toLowerCase();
+    const matchQ = !q || txt.includes(q);
+    const matchF = tlFilters.size === 0 || [...tlFilters].some(f =>
+      f==='err'  ? txt.includes('error')||txt.includes('fail') :
+      f==='tool' ? txt.includes('tool')||txt.includes('api')||txt.includes('bash') :
+      f==='perm' ? txt.includes('perm')||txt.includes('enabled')||txt.includes('disabled') : true);
+    el.style.display = (matchQ && matchF) ? '' : 'none';
+    if (matchQ && matchF) vis++;
+  });
+  const cnt = document.getElementById('tlCount');
+  if (cnt) cnt.textContent = vis;
+}
+
+// ════════════════════════════════════════════════════════════
+// ENV PROFILE
+// ════════════════════════════════════════════════════════════
+function updateEnvProfile() {
+  const netOn   = PERMS.find(p=>p.key==='network')?.on;
+  const feOn    = PERMS.find(p=>p.key==='fileedit')?.on;
+  const destOn  = PERMS.find(p=>p.key==='destructive')?.on;
+  const netEl   = document.getElementById('envNetwork');
+  const fwEl    = document.getElementById('envFileW');
+  const sbEl    = document.getElementById('envSandbox');
+  if (netEl) { netEl.textContent=netOn?'ENABLED':'DISABLED'; netEl.className=`env-val ${netOn?'green':'red'}`; }
+  if (fwEl)  { fwEl.textContent=destOn?'FULL':feOn?'LIMITED':'NONE'; fwEl.className=`env-val ${destOn?'red':feOn?'yellow':'green'}`; }
+  if (sbEl)  { sbEl.textContent=destOn?'FALSE':'TRUE'; sbEl.className=`env-val ${destOn?'red':'green'}`; }
+}
+
+const _origTogglePerm = togglePerm;
+window.togglePerm = function(key) { _origTogglePerm(key); updateEnvProfile(); };
+
+// ════════════════════════════════════════════════════════════
+// SNAPSHOTS
+// ════════════════════════════════════════════════════════════
+function takeSnapshot() {
+  if (!G.active) { showToast('No active session',''); return; }
+  const snap = {
+    id: Date.now(), sessionId: G.active.id, sessionName: G.active.name,
+    messages: JSON.parse(JSON.stringify(G.active.messages)),
+    ts: Date.now(), msgCount: G.active.messages.length,
+  };
+  G.snapshots.unshift(snap);
+  if (G.snapshots.length > 10) G.snapshots.pop();
+  const btn = document.getElementById('snapshotBtn');
+  btn.classList.add('flash');
+  setTimeout(() => btn.classList.remove('flash'), 700);
+  showToast(`📸 Snapshot — ${snap.msgCount} messages`, 'green');
+  addTimelineEntry({ color:'var(--yellow)', action:'Snapshot saved', detail:`${snap.msgCount} messages` });
+  renderSnapshots();
+  // Persist snapshot to backend
+  fetch(`/api/sessions/${G.active.id}/snapshot`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ snapshot: snap }),
+  }).catch(() => {});
+}
+
+function renderSnapshots() {
+  const el = document.getElementById('snapshotItems');
+  if (!el) return;
+  if (!G.snapshots.length) { el.innerHTML='<div style="font-size:10px;color:var(--txt3);">None yet</div>'; return; }
+  el.innerHTML = G.snapshots.map(s=>`
+    <div class="snapshot-item" onclick="restoreSnapshot(${s.id})">
+      <span style="color:var(--yellow)">📸</span>
+      <span style="font-size:10px;">${s.sessionName}</span>
+      <span class="snap-time">${s.msgCount}msg · ${new Date(s.ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</span>
+      <span class="snap-restore">restore →</span>
+    </div>`).join('');
+}
+
+function restoreSnapshot(id) {
+  const snap = G.snapshots.find(s=>s.id===id);
+  if (!snap||!G.active) return;
+  if (!confirm(`Restore snapshot? Replaces current messages in ${G.active.name}.`)) return;
+  G.active.messages = JSON.parse(JSON.stringify(snap.messages));
+  renderMessages();
+  showToast('Snapshot restored', 'yellow');
+  addTimelineEntry({ color:'var(--yellow)', action:'Snapshot restored', detail:`from ${new Date(snap.ts).toLocaleTimeString()}` });
+}
+
+// ════════════════════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ════════════════════════════════════════════════════════════
+function openKbd()  { document.getElementById('kbdModal').classList.add('open'); }
+function closeKbd() { document.getElementById('kbdModal').classList.remove('open'); }
+
+document.addEventListener('keydown', e => {
+  const inInput = ['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.open,.kbd-modal.open').forEach(m=>m.classList.remove('open'));
+    return;
+  }
+  if (e.ctrlKey || e.metaKey) {
+    switch(e.key.toLowerCase()) {
+      case '/': e.preventDefault(); openKbd(); break;
+      case 'l': if (!inInput) { e.preventDefault(); clearChat(); showToast('Chat cleared',''); } break;
+      case 'e': e.preventDefault(); exportJSON(); showToast('Exported as JSON','green'); break;
+      case 's': e.preventDefault(); takeSnapshot(); break;
+      case 'n': if (!inInput) { e.preventDefault(); newSession(); showToast('New session','green'); } break;
+      case 't': if (!inInput) { e.preventDefault(); toggleAllPerms(); } break;
+      case 'p': if (!inInput) { e.preventDefault(); togglePlan(); } break;
+    }
+  }
+});
+
+// ════════════════════════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════════════════════════
+let _toastTimer = null;
+function showToast(msg, type) {
+  const el = document.getElementById('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.className = `toast show ${type||''}`;
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ════════════════════════════════════════════════════════════
+// PATCH sendMessage — inject plan + timeline updates
+// ════════════════════════════════════════════════════════════
+const _origSendMessage = sendMessage;
+window.sendMessage = async function() {
+  const text = document.getElementById('msgInput').value.trim();
+  if (!text || G.loading) return;
+
+  const lc = text.toLowerCase();
+  let steps;
+  if      (lc.includes('cve')||lc.includes('vuln'))                   steps=['Parse vulnerability details','Map affected code paths','Assess exploitability','Draft PoC / mitigation'];
+  else if (lc.includes('binary')||lc.includes('rop')||lc.includes('disassem')) steps=['Load binary / parse headers','Identify code segments','Extract gadget candidates','Validate chain feasibility'];
+  else if (lc.includes('fuzz'))                                        steps=['Identify input surface','Define mutation strategy','Build harness scaffold','Add crash detection'];
+  else if (lc.includes('malware')||lc.includes('shellcode')||lc.includes('deobf')) steps=['Static analysis pass','Identify obfuscation layer','Decode / reconstruct logic','Extract IoCs'];
+  else if (lc.includes('pentest')||lc.includes('recon')||lc.includes('scan'))   steps=['Enumerate attack surface','Identify services & versions','Test for known CVEs','Document findings'];
+  else                                                                  steps=['Analyze request context','Gather relevant information','Formulate response','Verify output'];
+
+  setPlan(text.slice(0,80)+(text.length>80?'...':''), steps);
+  await _origSendMessage();
+  completePlan();
+  const tlCnt = document.getElementById('tlCount');
+  if (tlCnt) tlCnt.textContent = document.querySelectorAll('#timeline .tl-entry').length;
+};
+
+// ════════════════════════════════════════════════════════════
+// REAL TOOL EXECUTION (calls /api/tools/exec directly)
+// ════════════════════════════════════════════════════════════
+async function execRealTool(tool, params) {
+  const permissions = {};
+  PERMS.forEach(p => { permissions[p.key] = p.on; });
+  const res = await fetch('/api/tools/exec', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      tool, permissions, params,
+      sessionId: String(G.active?.id || 'default'),
+    }),
+  });
+  return res.json();
+}
+
+// ════════════════════════════════════════════════════════════
+// BACKEND BOOT
+// ════════════════════════════════════════════════════════════
+async function backendBoot() {
+  // ── a) Check server config ────────────────────────────────
+  try {
+    const cfg = await fetch('/api/config').then(r => r.json());
+
+    // Wire API dot green
+    const dot = document.getElementById('apiDot');
+    if (dot) { dot.style.background = 'var(--green)'; dot.style.boxShadow = '0 0 5px var(--green)'; }
+
+    // Mark bottombar
+    const bb = document.querySelector('.bottombar .bb-item');
+    if (bb) bb.innerHTML = '<div class="dot" style="background:var(--green)"></div> backend connected';
+
+    // If server has key set, disable key input and mark it
+    if (cfg.apiKeySet) {
+      const inp = document.getElementById('apiKeyInput');
+      if (inp) {
+        inp.placeholder = '✓ Server ANTHROPIC_API_KEY active — leave blank';
+        inp.style.color = 'var(--green)';
+      }
+      const notice = document.querySelector('.modal-notice');
+      if (notice) notice.textContent = '✓ Backend connected. Server API key is set — no need to enter one. All requests are proxied securely.';
+    }
+
+    addSysMsg(`✓ Backend connected · model: ${cfg.defaultModel} · API key: ${cfg.apiKeySet ? 'SERVER ✓' : 'not set — enter above'} · sessions: persisted to disk`);
+
+  } catch(e) {
+    const bb = document.querySelector('.bottombar .bb-item');
+    if (bb) bb.innerHTML = '<div class="dot" style="background:var(--red)"></div> backend unreachable';
+    addSysMsg('⚠ Backend not reachable — start the Node.js server (npm start) and reload.');
+  }
+
+  // ── b) Load persisted sessions from disk ──────────────────
+  try {
+    const { sessions } = await fetch('/api/sessions').then(r => r.json());
+    if (sessions && sessions.length) {
+      for (const summary of sessions) {
+        if (G.sessions.find(s => String(s.id) === String(summary.id))) continue;
+        const full = await fetch(`/api/sessions/${summary.id}`).then(r => r.json()).catch(() => null);
+        if (!full) continue;
+        G.sessions.push({
+          id:        summary.id,
+          name:      summary.name    || `session-${G.sessions.length+1}`,
+          color:     summary.color   || '#3DFF9A',
+          ctx:       summary.ctx     || 'vuln',
+          messages:  full.messages   || [],
+          createdAt: summary.createdAt,
+        });
+      }
+      renderSessionList();
+      if (G.sessions.length && !G.active) setActive(G.sessions[0].id);
+      addSysMsg(`↻ Restored ${sessions.length} session(s) from disk`);
+    }
+  } catch(e) { /* sessions dir empty or server down */ }
+
+  // ── c) Load persisted snapshots for active session ────────
+  if (G.active) {
+    try {
+      const { snapshots } = await fetch(`/api/sessions/${G.active.id}/snapshots`).then(r => r.json());
+      if (snapshots && snapshots.length) {
+        G.snapshots = snapshots;
+        renderSnapshots();
+      }
+    } catch(e) {}
+  }
+}
+
+// ── Wire ⚙ exec + 📂 read buttons into toolbar ───────────────
+function wireToolbarButtons() {
+  const toolbar = document.querySelector('.input-toolbar');
+  if (!toolbar || toolbar.dataset.backendWired) return;
+  toolbar.dataset.backendWired = '1';
+
+  const sendBtn = toolbar.querySelector('#sendBtn');
+
+  const execBtn = document.createElement('div');
+  execBtn.className = 'snippet-btn';
+  execBtn.title = 'Run a real bash command in the server sandbox';
+  execBtn.textContent = '⚙ exec';
+  execBtn.style.cssText = 'color:var(--orange);border-color:rgba(255,140,66,0.3);';
+  execBtn.onclick = async () => {
+    const cmd = prompt('Bash command (runs in server workspace):');
+    if (!cmd) return;
+    const r = await execRealTool('bash', { cmd });
+    addToolEntry({
+      name: 'BashTool', icon: '⚙', type: 'bash',
+      status: r.ok ? 'ok' : (r.blocked ? 'blocked' : 'err'),
+      cmd, output: r.output, error: r.error, duration: r.duration,
+    });
+    addTimelineEntry({ color: r.ok ? 'var(--green)' : 'var(--red)', action: 'Real bash exec', detail: cmd.slice(0,60) });
+  };
+  toolbar.insertBefore(execBtn, sendBtn);
+
+  const fileBtn = document.createElement('div');
+  fileBtn.className = 'snippet-btn';
+  fileBtn.title = 'Read a file from the session workspace';
+  fileBtn.textContent = '📂 read';
+  fileBtn.onclick = async () => {
+    const path = prompt('File path in workspace:');
+    if (!path) return;
+    const r = await execRealTool('file_read', { path });
+    addToolEntry({
+      name: 'FileReadTool', icon: '📂', type: 'file',
+      status: r.ok ? 'ok' : 'err',
+      cmd: `read ${path}`, output: r.output, error: r.error, duration: r.duration,
+    });
+  };
+  toolbar.insertBefore(fileBtn, sendBtn);
+}
+
+// ════════════════════════════════════════════════════════════
+// BOOT
+// ════════════════════════════════════════════════════════════
+init();
+updateEnvProfile();
+renderSnapshots();
+wireToolbarButtons();
+backendBoot();
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+# ── Backend ───────────────────────────────────────────────────
+backend/node_modules/
+
+# NEVER commit your real API key
+backend/.env
+
+# Runtime-generated — not tracked
+backend/data/
+backend/workspace/
+
+# ── Frontend ──────────────────────────────────────────────────
+# (plain HTML — nothing to ignore by default)
+
+# ── OS / Editor ───────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+.vscode/
+.idea/
+*.swp
+*.swo
